@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Placar da Chácara ⚽🏐 - Natal</title>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+    body {
+      background: radial-gradient(circle at center, #0f382a 0%, #061812 95%);
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      border: 10px solid transparent;
+      border-image: repeating-linear-gradient(45deg, #c41e3a, #c41e3a 20px, #ffffff 20px, #ffffff 40px) 10;
+    }
+
+    .pisca-pisca {
+      width: 100%; display: flex; justify-content: space-around; padding: 6px 16px; flex-shrink: 0;
+    }
+    .luz {
+      width: 12px; height: 18px; border-radius: 50%;
+      animation: piscar 0.8s infinite alternate;
+    }
+    .luz:nth-child(4n+1) { background: #ff2a2a; box-shadow: 0 0 12px #ff2a2a; }
+    .luz:nth-child(4n+2) { background: #ffd700; box-shadow: 0 0 12px #ffd700; animation-delay: 0.2s; }
+    .luz:nth-child(4n+3) { background: #2ecc71; box-shadow: 0 0 12px #2ecc71; animation-delay: 0.4s; }
+    .luz:nth-child(4n+4) { background: #3498db; box-shadow: 0 0 12px #3498db; animation-delay: 0.6s; }
+
+    @keyframes piscar {
+      0% { opacity: 0.4; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
+
+    header {
+      width: 96%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 8px 20px;
+      border-radius: 16px;
+      border: 2px solid #ffd700;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .seletor-esporte { display: flex; gap: 10px; }
+    .btn-modo {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 2px solid #ffd700;
+      padding: 8px 18px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-modo.ativo {
+      background: #ffd700;
+      color: #061812;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+    }
+
+    .acoes-topo { display: flex; gap: 8px; align-items: center; }
+    .btn-topo {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #ffd700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-topo:hover { background: #334155; }
+
+    #arena-placar {
+      width: 96vw;
+      flex: 1;
+      margin: 10px 0;
+      display: grid;
+      grid-template-columns: 1fr 0.7fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .painel-time {
+      background: rgba(0, 0, 0, 0.6);
+      border: 4px solid #ffd700;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    }
+    .painel-time.esq { border-color: #ff2a2a; }
+    .painel-time.dir { border-color: #3b82f6; }
+
+    .nome-time {
+      background: transparent;
+      border: none;
+      border-bottom: 2px dashed rgba(255,255,255,0.3);
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 900;
+      text-align: center;
+      width: 90%;
+      outline: none;
+      text-transform: uppercase;
+    }
+    .nome-time:focus { border-bottom-color: #ffd700; }
+
+    .badge-saque {
+      background: #ffd700;
+      color: #000;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      visibility: hidden;
+      margin-top: 6px;
+    }
+    .badge-saque.ativo { visibility: visible; }
+
+    .numero-placar {
+      font-size: 11rem;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 6px 20px rgba(0,0,0,0.9);
+      cursor: pointer;
+    }
+
+    .box-sets {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 18px;
+      border-radius: 14px;
+      border: 1px solid #ffd700;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .controles-ponto {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      justify-content: center;
+    }
+    .btn-ponto {
+      flex: 1;
+      max-width: 140px;
+      padding: 14px;
+      font-size: 1.8rem;
+      font-weight: 900;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s;
+    }
+    .btn-ponto:active { transform: scale(0.94); }
+    .btn-mais { background: #2ecc71; box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4); }
+    .btn-menos { background: #e74c3c; font-size: 1.4rem; max-width: 80px; }
+
+    /* Coluna Central */
+    .painel-centro {
+      background: rgba(0, 0, 0, 0.65);
+      border: 3px solid #ffd700;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .relogio-box { text-align: center; width: 100%; }
+    .titulo-centro { font-size: 1rem; color: #ffd700; font-weight: bold; letter-spacing: 1px; }
+    #display-tempo {
+      font-size: 4.2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.8);
+      margin: 6px 0;
+    }
+
+    .botoes-tempo { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .btn-timer {
+      background: #3498db;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn-timer.play { background: #2ecc71; }
+    .btn-timer.pause { background: #f39c12; }
+    .btn-timer.reset { background: #e74c3c; }
+
+    .presets-tempo { display: flex; gap: 6px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+    .btn-preset {
+      background: rgba(255,255,255,0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,215,0,0.4);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .extras-centro {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+    .btn-extra {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: 2px solid #ffd700;
+      background: rgba(255, 215, 0, 0.15);
+      color: #ffd700;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn-extra:hover { background: rgba(255, 215, 0, 0.3); }
+
+    /* Modal QR Code */
+    #modal-qr {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 50;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+    }
+    #qrcode-box { background: #fff; padding: 14px; border-radius: 16px; }
+  </style>
+</head>
+<body>
+
+  <div class="pisca-pisca" id="luzes-topo"></div>
+
+  <header>
+    <div class="seletor-esporte">
+      <button class="btn-modo ativo" id="modo-futebol" onclick="mudarEsporte('futebol')">⚽ FUTEBOL</button>
+      <button class="btn-modo" id="modo-volei" onclick="mudarEsporte('volei')">🏐 VÔLEI</button>
+    </div>
+
+    <h2 style="color:#ffd700; font-size:1.2rem;">🎄 ARENA DA CHÁCARA</h2>
+
+    <div class="acoes-topo">
+      <button class="btn-topo" onclick="abrirModalQR()">📱 Controle no Celular</button>
+      <button class="btn-topo" onclick="inverterLados()">🔄 Inverter Lados</button>
+      <button class="btn-topo" onclick="zerarTudo()">🗑️ Zerar Placar</button>
+    </div>
+  </header>
+
+  <div id="arena-placar">
+    <!-- EQUIPE ESQUERDA -->
+    <div class="painel-time esq">
+      <div style="width:100%; text-align:center;">
+        <input type="text" class="nome-time" id="nome-esq" value="TIME NOEL" oninput="sincronizarControle()">
+        <div class="badge-saque" id="saque-esq">🏐 SAQUE</div>
+      </div>
+
+      <div class="numero-placar" id="pontos-esq" onclick="alterarPonto('esq', 1)">0</div>
+
+      <div class="box-sets" id="sets-box-esq">
+        <span>SETS: <strong id="sets-esq" style="color:#ffd700; font-size:1.5rem;">0</strong></span>
+        <button class="btn-preset" onclick="alterarSet('esq', 1)">+1 Set</button>
+      </div>
+
+      <div class="controles-ponto">
+        <button class="btn-ponto btn-menos" onclick="alterarPonto('esq', -1)">-1</button>
+        <button class="btn-ponto btn-mais" onclick="alterarPonto('esq', 1)">+1</button>
+      </div>
+    </div>
+
+    <!-- CENTRO -->
+    <div class="painel-centro">
+      <div class="relogio-box" id="bloco-cronometro">
+        <div class="titulo-centro" id="label-tempo">TEMPO DE JOGO</div>
+        <div id="display-tempo">15:00</div>
+        <div class="botoes-tempo">
+          <button class="btn-timer play" id="btn-play-pause" onclick="alternarTimer()">▶️ INICIAR</button>
+          <button class="btn-timer reset" onclick="resetarTimer()">⏹️ ZERAR</button>
+        </div>
+        <div class="presets-tempo" id="presets-futebol">
+          <button class="btn-preset" onclick="definirTempo(10)">10m</button>
+          <button class="btn-preset" onclick="definirTempo(15)">15m</button>
+          <button class="btn-preset" onclick="definirTempo(20)">20m</button>
+          <button class="btn-preset" onclick="definirTempo(30)">30m</button>
+        </div>
+      </div>
+
+      <div class="extras-centro">
+        <button class="btn-extra" id="btn-fechar-set" style="display:none; background:#2ecc71; color:#fff; border-color:#fff;" onclick="fecharSetAutomatico()">🏆 FECHAR SET ATUAL</button>
+        <button class="btn-extra" onclick="tocarApito()">📣 APITO DO ÁRBITRO</button>
+      </div>
+    </div>
+
+    <!-- EQUIPE DIREITA -->
+    <div class="painel-time dir">
+      <div style="width:100%; text-align:center;">
+        <input type="text" class="nome-time" id="nome-dir" value="TIME GRINCH" oninput="sincronizarControle()">
+        <div class="badge-saque" id="saque-dir">🏐 SAQUE</div>
+      </div>
+
+      <div class="numero-placar" id="pontos-dir" onclick="alterarPonto('dir', 1)">0</div>
+
+      <div class="box-sets" id="sets-box-dir">
+        <span>SETS: <strong id="sets-dir" style="color:#ffd700; font-size:1.5rem;">0</strong></span>
+        <button class="btn-preset" onclick="alterarSet('dir', 1)">+1 Set</button>
+      </div>
+
+      <div class="controles-ponto">
+        <button class="btn-ponto btn-menos" onclick="alterarPonto('dir', -1)">-1</button>
+        <button class="btn-ponto btn-mais" onclick="alterarPonto('dir', 1)">+1</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pisca-pisca" id="luzes-base"></div>
+
+  <!-- MODAL QR CODE -->
+  <div id="modal-qr">
+    <h2 style="color:#ffd700;">📱 CONTROLE REMOTO DO PLACAR</h2>
+    <p style="color:#e2e8f0; max-width:500px; text-align:center;">Escaneie o QR Code com o celular de quem vai apitar para controlar os pontos, o tempo e o apito à distância!</p>
+    <div id="qrcode-box"></div>
+    <div id="link-controle" style="font-size:0.85rem; color:#ffd700; word-break:break-all; max-width:400px; text-align:center;">Gerando sala...</div>
+    <button class="btn-modo ativo" onclick="fecharModalQR()">FECHAR</button>
+  </div>
+
+  <script>
+    function criarLuzes(id) {
+      const el = document.getElementById(id);
+      for (let i = 0; i < 18; i++) {
+        const l = document.createElement('div'); l.className = 'luz'; el.appendChild(l);
+      }
+    }
+    criarLuzes('luzes-topo');
+    criarLuzes('luzes-base');
+
+    // Áudio Sintetizado (Apito, Ponto e Gol)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function tocarSom(tipo) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const agora = audioCtx.currentTime;
+
+      if (tipo === 'apito') {
+        const osc = audioCtx.createOscillator();
+        const mod = audioCtx.createOscillator();
+        const modGain = audioCtx.createGain();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2800, agora);
+        mod.frequency.setValueAtTime(45, agora);
+        modGain.gain.setValueAtTime(120, agora);
+
+        mod.connect(modGain);
+        modGain.connect(osc.frequency);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        gain.gain.setValueAtTime(0.35, agora);
+        gain.gain.exponentialRampToValueAtTime(0.01, agora + 0.65);
+
+        osc.start(agora); mod.start(agora);
+        osc.stop(agora + 0.65); mod.stop(agora + 0.65);
+      } else if (tipo === 'gol') {
+        const notas = [392.00, 523.25, 659.25, 783.99];
+        notas.forEach((f, i) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(f, agora + i * 0.12);
+          g.gain.setValueAtTime(0.25, agora + i * 0.12);
+          g.gain.exponentialRampToValueAtTime(0.01, agora + i * 0.12 + 0.35);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(agora + i * 0.12); o.stop(agora + i * 0.12 + 0.35);
+        });
+      } else if (tipo === 'ponto') {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(660, agora);
+        o.frequency.exponentialRampToValueAtTime(880, agora + 0.12);
+        g.gain.setValueAtTime(0.25, agora);
+        g.gain.exponentialRampToValueAtTime(0.01, agora + 0.15);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(agora); o.stop(agora + 0.15);
+      }
+    }
+
+    function tocarApito() {
+      tocarSom('apito');
+    }
+
+    // Estado do Placar
+    let esporte = 'futebol';
+    let pontosEsq = 0;
+    let pontosDir = 0;
+    let setsEsq = 0;
+    let setsDir = 0;
+    let saqueAtual = 'esq';
+
+    // Timer
+    let tempoBaseSegundos = 15 * 60;
+    let segundosRestantes = tempoBaseSegundos;
+    let timerRodando = false;
+    let intervaloTimer = null;
+
+    function mudarEsporte(novoEsporte) {
+      esporte = novoEsporte;
+      document.getElementById('modo-futebol').classList.toggle('ativo', esporte === 'futebol');
+      document.getElementById('modo-volei').classList.toggle('ativo', esporte === 'volei');
+
+      const isVolei = esporte === 'volei';
+      document.getElementById('sets-box-esq').style.display = isVolei ? 'flex' : 'none';
+      document.getElementById('sets-box-dir').style.display = isVolei ? 'flex' : 'none';
+      document.getElementById('btn-fechar-set').style.display = isVolei ? 'block' : 'none';
+      document.getElementById('presets-futebol').style.display = isVolei ? 'none' : 'flex';
+      document.getElementById('label-tempo').innerText = isVolei ? 'DURAÇÃO DO SET' : 'TEMPO DE JOGO';
+
+      atualizarSaqueUI();
+      if (isVolei) {
+        pausarTimer();
+        segundosRestantes = 0;
+        atualizarDisplayTempo();
+      } else {
+        definirTempo(15);
+      }
+      sincronizarControle();
+    }
+
+    function atualizarSaqueUI() {
+      const sEsq = document.getElementById('saque-esq');
+      const sDir = document.getElementById('saque-dir');
+      if (esporte !== 'volei') {
+        sEsq.classList.remove('ativo');
+        sDir.classList.remove('ativo');
+        return;
+      }
+      sEsq.classList.toggle('ativo', saqueAtual === 'esq');
+      sDir.classList.toggle('ativo', saqueAtual === 'dir');
+    }
+
+    function alterarPonto(lado, delta) {
+      if (lado === 'esq') {
+        pontosEsq = Math.max(0, pontosEsq + delta);
+        if (delta > 0) saqueAtual = 'esq';
+      } else {
+        pontosDir = Math.max(0, pontosDir + delta);
+        if (delta > 0) saqueAtual = 'dir';
+      }
+
+      if (delta > 0) {
+        tocarSom(esporte === 'futebol' ? 'gol' : 'ponto');
+      }
+
+      atualizarTela();
+      sincronizarControle();
+    }
+
+    function alterarSet(lado, delta) {
+      if (lado === 'esq') setsEsq = Math.max(0, setsEsq + delta);
+      else setsDir = Math.max(0, setsDir + delta);
+      atualizarTela();
+      sincronizarControle();
+    }
+
+    function fecharSetAutomatico() {
+      if (pontosEsq === pontosDir) return;
+      if (pontosEsq > pontosDir) setsEsq++;
+      else setsDir++;
+      pontosEsq = 0;
+      pontosDir = 0;
+      tocarSom('apito');
+      atualizarTela();
+      sincronizarControle();
+    }
+
+    function inverterLados() {
+      const nomeE = document.getElementById('nome-esq').value;
+      const nomeD = document.getElementById('nome-dir').value;
+      document.getElementById('nome-esq').value = nomeD;
+      document.getElementById('nome-dir').value = nomeE;
+
+      [pontosEsq, pontosDir] = [pontosDir, pontosEsq];
+      [setsEsq, setsDir] = [setsDir, setsEsq];
+      saqueAtual = saqueAtual === 'esq' ? 'dir' : 'esq';
+
+      atualizarTela();
+      sincronizarControle();
+    }
+
+    function zerarTudo() {
+      pontosEsq = 0;
+      pontosDir = 0;
+      setsEsq = 0;
+      setsDir = 0;
+      resetarTimer();
+      atualizarTela();
+      sincronizarControle();
+    }
+
+    function atualizarTela() {
+      document.getElementById('pontos-esq').innerText = pontosEsq;
+      document.getElementById('pontos-dir').innerText = pontosDir;
+      document.getElementById('sets-esq').innerText = setsEsq;
+      document.getElementById('sets-dir').innerText = setsDir;
+      atualizarSaqueUI();
+    }
+
+    // Funções de Cronômetro
+    function definirTempo(minutos) {
+      pausarTimer();
+      tempoBaseSegundos = minutos * 60;
+      segundosRestantes = tempoBaseSegundos;
+      atualizarDisplayTempo();
+    }
+
+    function alternarTimer() {
+      if (timerRodando) pausarTimer();
+      else iniciarTimer();
+    }
+
+    function iniciarTimer() {
+      if (timerRodando) return;
+      timerRodando = true;
+      document.getElementById('btn-play-pause').innerText = '⏸️ PAUSAR';
+      document.getElementById('btn-play-pause').className = 'btn-timer pause';
+
+      intervaloTimer = setInterval(() => {
+        if (esporte === 'futebol') {
+          if (segundosRestantes > 0) {
+            segundosRestantes--;
+            atualizarDisplayTempo();
+            if (segundosRestantes === 0) {
+              pausarTimer();
+              tocarSom('apito');
+            }
+          }
+        } else {
+          // No vôlei o relógio conta progressivamente o tempo do set
+          segundosRestantes++;
+          atualizarDisplayTempo();
+        }
+      }, 1000);
+      sincronizarControle();
+    }
+
+    function pausarTimer() {
+      timerRodando = false;
+      clearInterval(intervaloTimer);
+      document.getElementById('btn-play-pause').innerText = '▶️ INICIAR';
+      document.getElementById('btn-play-pause').className = 'btn-timer play';
+      sincronizarControle();
+    }
+
+    function resetarTimer() {
+      pausarTimer();
+      segundosRestantes = esporte === 'futebol' ? tempoBaseSegundos : 0;
+      atualizarDisplayTempo();
+    }
+
+    function atualizarDisplayTempo() {
+      const min = Math.floor(segundosRestantes / 60).toString().padStart(2, '0');
+      const seg = (segundosRestantes % 60).toString().padStart(2, '0');
+      document.getElementById('display-tempo').innerText = `${min}:${seg}`;
+    }
+
+    // PeerJS - Controle Remoto pelo Celular
+    const salaId = 'PLACAR-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+    const peer = new Peer(salaId);
+    let conexoes = [];
+    let urlControle = '';
+
+    peer.on('open', (id) => {
+      const baseHref = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+      urlControle = `${baseHref}placar_controle.html?sala=${id}`;
+      document.getElementById('link-controle').innerText = urlControle;
+
+      const qrEl = document.getElementById('qrcode-box');
+      qrEl.innerHTML = '';
+      new QRCode(qrEl, { text: urlControle, width: 180, height: 180, colorDark: '#061812', colorLight: '#ffffff' });
+    });
+
+    peer.on('connection', (conn) => {
+      conexoes.push(conn);
+      conn.on('open', () => sincronizarControle());
+      conn.on('data', (msg) => {
+        if (msg.tipo === 'ponto') alterarPonto(msg.lado, msg.delta);
+        else if (msg.tipo === 'esporte') mudarEsporte(msg.esporte);
+        else if (msg.tipo === 'timer') alternarTimer();
+        else if (msg.tipo === 'apito') tocarApito();
+        else if (msg.tipo === 'fechar_set') fecharSetAutomatico();
+        else if (msg.tipo === 'inverter') inverterLados();
+      });
+      conn.on('close', () => {
+        conexoes = conexoes.filter(c => c !== conn);
+      });
+    });
+
+    function sincronizarControle() {
+      const estado = {
+        tipo: 'estado',
+        esporte,
+        nomeEsq: document.getElementById('nome-esq').value,
+        nomeDir: document.getElementById('nome-dir').value,
+        pontosEsq,
+        pontosDir,
+        setsEsq,
+        setsDir,
+        timerRodando
+      };
+      conexoes.forEach(c => { if (c.open) c.send(estado); });
+    }
+
+    function abrirModalQR() { document.getElementById('modal-qr').style.display = 'flex'; }
+    function fecharModalQR() { document.getElementById('modal-qr').style.display = 'none'; }
+  </script>
+</body>
+</html>

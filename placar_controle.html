@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Controle do Placar 📱</title>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; touch-action: manipulation; user-select: none; }
+    body {
+      background: radial-gradient(circle at center, #0f382a 0%, #061812 95%);
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      text-align: center;
+    }
+
+    h1 { font-size: 1.1rem; color: #ffd700; }
+    #status { font-size: 0.8rem; color: #cbd5e1; margin-top: 2px; }
+
+    .modos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+    .btn-modo {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 2px solid #ffd700;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    .btn-modo.ativo { background: #ffd700; color: #061812; }
+
+    .grid-times {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex: 1;
+      margin: 8px 0;
+    }
+
+    .card-time {
+      background: rgba(0,0,0,0.55);
+      border: 3px solid #ffd700;
+      border-radius: 18px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-time.esq { border-color: #ff2a2a; }
+    .card-time.dir { border-color: #3b82f6; }
+
+    .nome-t { font-size: 0.95rem; font-weight: 900; text-transform: uppercase; }
+    .placar-t { font-size: 4rem; font-weight: 900; line-height: 1; }
+    .sets-t { font-size: 0.85rem; color: #ffd700; font-weight: bold; display: none; }
+
+    .btn-mais {
+      width: 100%;
+      padding: 20px 0;
+      background: #2ecc71;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.8rem;
+      font-weight: 900;
+    }
+    .btn-mais:active { transform: scale(0.95); }
+
+    .btn-menos {
+      width: 100%;
+      padding: 10px 0;
+      background: #e74c3c;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+
+    .acoes-rodape {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-rodape {
+      padding: 14px 8px;
+      border-radius: 14px;
+      border: 2px solid #ffd700;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+    .btn-rodape:active { transform: scale(0.96); }
+  </style>
+</head>
+<body>
+
+  <div>
+    <h1>🏆 ÁRBITRO • PLACAR DA CHÁCARA</h1>
+    <div id="status">Conectando ao placar...</div>
+    <div class="modos">
+      <button class="btn-modo ativo" id="m-futebol" onclick="enviar({tipo:'esporte', esporte:'futebol'})">⚽ FUTEBOL</button>
+      <button class="btn-modo" id="m-volei" onclick="enviar({tipo:'esporte', esporte:'volei'})">🏐 VÔLEI</button>
+    </div>
+  </div>
+
+  <div class="grid-times">
+    <div class="card-time esq">
+      <div class="nome-t" id="nome-esq">TIME NOEL</div>
+      <div class="placar-t" id="pts-esq">0</div>
+      <div class="sets-t" id="sets-esq">SETS: 0</div>
+      <div style="width:100%;">
+        <button class="btn-mais" onclick="enviar({tipo:'ponto', lado:'esq', delta:1})">+1</button>
+        <button class="btn-menos" onclick="enviar({tipo:'ponto', lado:'esq', delta:-1})">-1</button>
+      </div>
+    </div>
+
+    <div class="card-time dir">
+      <div class="nome-t" id="nome-dir">TIME GRINCH</div>
+      <div class="placar-t" id="pts-dir">0</div>
+      <div class="sets-t" id="sets-dir">SETS: 0</div>
+      <div style="width:100%;">
+        <button class="btn-mais" onclick="enviar({tipo:'ponto', lado:'dir', delta:1})">+1</button>
+        <button class="btn-menos" onclick="enviar({tipo:'ponto', lado:'dir', delta:-1})">-1</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="acoes-rodape">
+    <button class="btn-rodape" style="background:#3498db; border:none;" id="btn-timer" onclick="enviar({tipo:'timer'})">▶️ TEMPO</button>
+    <button class="btn-rodape" style="background:#f39c12; border:none;" onclick="enviar({tipo:'apito'})">📣 APITO</button>
+    <button class="btn-rodape" id="btn-set" style="display:none; background:#2ecc71; border:none;" onclick="enviar({tipo:'fechar_set'})">🏆 FECHAR SET</button>
+    <button class="btn-rodape" onclick="enviar({tipo:'inverter'})">🔄 LADOS</button>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const salaId = params.get('sala');
+    const peer = new Peer();
+    let conn = null;
+
+    peer.on('open', () => {
+      if (!salaId) {
+        document.getElementById('status').innerText = '⚠️ Abra pelo QR Code do Placar!';
+        return;
+      }
+      conn = peer.connect(salaId);
+      conn.on('open', () => {
+        document.getElementById('status').innerText = '🟢 Conectado ao Placar!';
+      });
+      conn.on('data', (msg) => {
+        if (msg.tipo === 'estado') atualizarUI(msg);
+      });
+    });
+
+    function enviar(dados) {
+      if (conn && conn.open) conn.send(dados);
+    }
+
+    function atualizarUI(st) {
+      document.getElementById('nome-esq').innerText = st.nomeEsq;
+      document.getElementById('nome-dir').innerText = st.nomeDir;
+      document.getElementById('pts-esq').innerText = st.pontosEsq;
+      document.getElementById('pts-dir').innerText = st.pontosDir;
+      document.getElementById('sets-esq').innerText = `SETS: ${st.setsEsq}`;
+      document.getElementById('sets-dir').innerText = `SETS: ${st.setsDir}`;
+
+      const isVolei = st.esporte === 'volei';
+      document.getElementById('m-futebol').classList.toggle('ativo', !isVolei);
+      document.getElementById('m-volei').classList.toggle('ativo', isVolei);
+      document.getElementById('sets-esq').style.display = isVolei ? 'block' : 'none';
+      document.getElementById('sets-dir').style.display = isVolei ? 'block' : 'none';
+      document.getElementById('btn-set').style.display = isVolei ? 'block' : 'none';
+
+      document.getElementById('btn-timer').innerText = st.timerRodando ? '⏸️ PAUSAR' : '▶️ TEMPO';
+    }
+  </script>
+</body>
+</html>

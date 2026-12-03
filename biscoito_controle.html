@@ -71,11 +71,11 @@
     <div class="grid-equipes">
       <div class="card-equipe vermelha selecionado" onclick="escolherEquipa('vermelha')">
         <div style="font-size: 2rem;">🔴</div>
-        Equipa Vermelha
+        Equipe Vermelha
       </div>
       <div class="card-equipe azul" onclick="escolherEquipa('azul')">
         <div style="font-size: 2rem;">🔵</div>
-        Equipa Azul
+        Equipe Azul
       </div>
     </div>
 
@@ -84,7 +84,7 @@
 
   <div id="tela-controle">
     <div>
-      <h1 id="titulo-equipa">BATALHA DE GENGIBRE</h1>
+      <h1 id="titulo-equipe">BATALHA DE GENGIBRE</h1>
       <p class="sub">Toque nos botões para atacar a base inimiga ou defender a sua!</p>
     </div>
 
@@ -129,7 +129,7 @@
       }
       connTV = peer.connect(salaId);
       connTV.on('open', () => {
-        document.getElementById('status-conexao').innerText = '🟢 Conectado! Escolha seu nome e equipa:';
+        document.getElementById('status-conexao').innerText = '🟢 Conectado! Escolha seu nome e equipe:';
       });
 
       connTV.on('data', (msg) => {
@@ -140,16 +140,17 @@
     });
 
     function entrar() {
-      const nome = document.getElementById('input-nome').value.trim() || 'Guerreiro';
+      const nomeInput = document.getElementById('input-nome').value.trim();
+      const nome = nomeInput !== "" ? nomeInput : 'Guerreiro';
       document.getElementById('tela-escolha').style.display = 'none';
       document.getElementById('tela-controle').style.display = 'flex';
       
-      const titulo = document.getElementById('titulo-equipa');
+      const titulo = document.getElementById('titulo-equipe');
       if (equipaSel === 'vermelha') {
-        titulo.innerText = '🔴 EQUIPA VERMELHA';
+        titulo.innerText = '🔴 EQUIPE VERMELHA';
         titulo.style.color = '#ff2a2a';
       } else {
-        titulo.innerText = '🔵 EQUIPA AZUL';
+        titulo.innerText = '🔵 EQUIPE AZUL';
         titulo.style.color = '#3b82f6';
       }
 

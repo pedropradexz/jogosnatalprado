@@ -6,7 +6,7 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      background: radial-gradient(circle at center, #1a0f0a 0%, #050201 95%);
+      background: radial-gradient(circle at center, #2c1a0f 0%, #0d0603 95%);
       color: #ffffff;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       min-height: 100vh;
@@ -21,61 +21,62 @@
     }
 
     .pisca-pisca {
-      width: 100%; display: flex; justify-content: space-around; padding: 4px 16px; flex-shrink: 0;
+      width: 100%; display: flex; justify-content: space-around; padding: 6px 16px; flex-shrink: 0; z-index: 4;
     }
     .luz {
-      width: 12px; height: 18px; border-radius: 50%;
+      width: 14px; height: 20px; border-radius: 50%;
       animation: piscar 0.8s infinite alternate;
     }
-    .luz:nth-child(4n+1) { background: #ff2a2a; box-shadow: 0 0 12px #ff2a2a; }
-    .luz:nth-child(4n+2) { background: #ffd700; box-shadow: 0 0 12px #ffd700; animation-delay: 0.2s; }
-    .luz:nth-child(4n+3) { background: #2ecc71; box-shadow: 0 0 12px #2ecc71; animation-delay: 0.4s; }
-    .luz:nth-child(4n+4) { background: #3498db; box-shadow: 0 0 12px #3498db; animation-delay: 0.6s; }
+    .luz:nth-child(4n+1) { background: #ff2a2a; box-shadow: 0 0 16px #ff2a2a; }
+    .luz:nth-child(4n+2) { background: #ffd700; box-shadow: 0 0 16px #ffd700; animation-delay: 0.2s; }
+    .luz:nth-child(4n+3) { background: #2ecc71; box-shadow: 0 0 16px #2ecc71; animation-delay: 0.4s; }
+    .luz:nth-child(4n+4) { background: #3498db; box-shadow: 0 0 16px #3498db; animation-delay: 0.6s; }
 
     @keyframes piscar {
       0% { opacity: 0.4; transform: scale(0.9); }
-      100% { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 1; transform: scale(1.25); }
     }
 
     header { margin: 10px 0; }
-    h1 { font-size: 2.2rem; color: #ffd700; text-shadow: 0 4px 12px rgba(0,0,0,0.8); }
-    p { font-size: 1rem; color: #cbd5e1; }
+    h1 { font-size: 2.3rem; color: #ffd700; text-shadow: 0 4px 12px rgba(0,0,0,0.85); }
+    p { font-size: 1.05rem; color: #cbd5e1; margin-top: 4px; }
 
     .grid-jogos {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
       width: 100%;
-      max-width: 1100px;
-      margin: 20px auto;
+      max-width: 1150px;
+      margin: 10px auto;
       padding: 10px;
     }
 
     .card-jogo {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(0, 0, 0, 0.55);
       border: 3px solid #ffd700;
       border-radius: 18px;
-      padding: 20px 14px;
+      padding: 16px 12px;
       text-decoration: none;
       color: #fff;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
       box-shadow: 0 6px 20px rgba(0,0,0,0.6);
     }
     .card-jogo:hover {
-      transform: translateY(-5px);
+      transform: translateY(-4px);
       background: rgba(255, 215, 0, 0.15);
       box-shadow: 0 10px 25px rgba(255, 215, 0, 0.3);
+      border-color: #fff;
     }
 
-    .icone-jogo { font-size: 3.2rem; }
-    .titulo-jogo { font-size: 1.1rem; font-weight: 900; color: #ffd700; }
-    .desc-jogo { font-size: 0.8rem; color: #cbd5e1; line-height: 1.3; }
+    .icone-jogo { font-size: 2.8rem; }
+    .titulo-jogo { font-size: 1.05rem; font-weight: 900; color: #ffd700; }
+    .desc-jogo { font-size: 0.78rem; color: #cbd5e1; line-height: 1.3; }
 
-    footer { font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; }
+    footer { font-size: 0.85rem; color: #ffd700; margin-bottom: 6px; font-weight: bold; }
   </style>
 </head>
 <body>
@@ -90,73 +91,73 @@
   <div class="grid-jogos">
     <a href="grinch.html" class="card-jogo">
       <div class="icone-jogo">🟢</div>
-      <div class="titulo-jogo">Quem é o Grinch?</div>
-      <div class="desc-jogo">Jogo estilo impostor e dedução social.</div>
+      <div class="titulo-jogo">O GRINCH VAI TE VER?</div>
+      <div class="desc-jogo">Ande quando estiver verde, mas pare quando o grinch virar.</div>
     </a>
 
     <a href="danca.html" class="card-jogo">
       <div class="icone-jogo">💃</div>
-      <div class="titulo-jogo">Dança da Rena</div>
+      <div class="titulo-jogo">DANÇA DA RENA</div>
       <div class="desc-jogo">Siga os passos e dance com o Rudolph.</div>
     </a>
 
     <a href="equilibrio.html" class="card-jogo">
       <div class="icone-jogo">🎁</div>
-      <div class="titulo-jogo">Equilíbrio de Presentes</div>
+      <div class="titulo-jogo">VOCÊ CONSEGUE EQUILIBRAR?</div>
       <div class="desc-jogo">Mantenha a pilha de caixas firme.</div>
     </a>
 
     <a href="impostor.html" class="card-jogo">
       <div class="icone-jogo">🕵️</div>
-      <div class="titulo-jogo">Impostor Secreto</div>
+      <div class="titulo-jogo">QUEM É O GRINCH?</div>
       <div class="desc-jogo">Descubra quem está infiltrado.</div>
     </a>
 
     <a href="bingo.html" class="card-jogo">
-      <div class="icone-jogo">🔢</div>
-      <div class="titulo-jogo">Bingo dos Duendes</div>
+      <div class="icone-jogo">🧝</div>
+      <div class="titulo-jogo">BINGO DOS ELFOS</div>
       <div class="desc-jogo">Cantoria de números natalinos.</div>
     </a>
 
     <a href="duende.html" class="card-jogo">
       <div class="icone-jogo">🤫</div>
-      <div class="titulo-jogo">Não Conte ao Duende</div>
-      <div class="desc-jogo">Desafios e mímica em grupo.</div>
+      <div class="titulo-jogo">NÃO CONTE PARA O DUENDE</div>
+      <div class="desc-jogo">Não fale a palavra proibida.</div>
     </a>
 
     <a href="treno.html" class="card-jogo">
       <div class="icone-jogo">🛷</div>
-      <div class="titulo-jogo">Corrida de Trenó</div>
-      <div class="desc-jogo">Disputa rápida via telemóvel.</div>
+      <div class="titulo-jogo">CORRIDA DE TRENÓ</div>
+      <div class="desc-jogo">Escolha seu personagem e vença a corrida.</div>
     </a>
 
     <a href="neve_tv.html" class="card-jogo">
       <div class="icone-jogo">⛄</div>
-      <div class="titulo-jogo">Batalha de Neve</div>
+      <div class="titulo-jogo">BATALHA DE NEVE</div>
       <div class="desc-jogo">Guerra de bolas de neve multijogador.</div>
     </a>
 
     <a href="biscoito.html" class="card-jogo">
       <div class="icone-jogo">🍪</div>
-      <div class="titulo-jogo">Destrua o Biscoito</div>
+      <div class="titulo-jogo">DESTRUA O BISCOITO</div>
       <div class="desc-jogo">Fortalezas de gengibre: Vermelha vs Azul.</div>
     </a>
 
-    <a href="placar.html" class="card-jogo">
+    <a href="placar.html" class="card-jogo" style="border-color: #2ecc71;">
       <div class="icone-jogo">⚽</div>
-      <div class="titulo-jogo">Placar Natalino</div>
+      <div class="titulo-jogo" style="color: #2ecc71;">PLACAR NATALINO</div>
       <div class="desc-jogo">Placar eletrônico para Futebol e Vôlei.</div>
     </a>
   </div>
 
   <footer>
-    🎉 Divirtam-se em família e boas festas! 🎄
+    🎉 Boas festas e boa diversão na chácara! 🎄✨
   </footer>
 
   <script>
     function criarLuzes(id) {
       const el = document.getElementById(id);
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 22; i++) {
         const l = document.createElement('div'); l.className = 'luz'; el.appendChild(l);
       }
     }

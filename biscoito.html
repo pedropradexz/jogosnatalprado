@@ -327,17 +327,17 @@
         if (msg.tipo === 'entrar') {
           const novo = {
             peerId: conn.peer,
-            nome: msg.nome || 'Guerreiro',
-            equipe: msg.equipe,
+            nome: msg.nome && msg.nome.trim() !== '' ? msg.nome.trim() : 'Guerreiro',
+            equipa: msg.equipa,
             conn
           };
           jogadoresConectados.push(novo);
-          conn.send({ tipo: 'confirmado', equipe: novo.equipe });
+          conn.send({ tipo: 'confirmado', equipa: novo.equipa });
           atualizarLobby();
         } else if (msg.tipo === 'acao' && jogoAtivo) {
           const j = jogadoresConectados.find(x => x.conn === conn);
           if (j) {
-            executarAcao(j.equipe, msg.acao);
+            executarAcao(j.equipa, msg.acao);
           }
         }
       });
@@ -352,8 +352,11 @@
       const verm = jogadoresConectados.filter(j => j.equipa === 'vermelha');
       const azul = jogadoresConectados.filter(j => j.equipa === 'azul');
 
-      document.getElementById('status-vermelho').innerText = `🔴 Equipa Vermelha: ${verm.length} jogador(es) (${verm.map(x=>x.nome).join(', ')})`;
-      document.getElementById('status-azul').innerText = `🔵 Equipa Azul: ${azul.length} jogador(es) (${azul.map(x=>x.nome).join(', ')})`;
+      const nomesVerm = verm.map(x => x.nome).filter(n => n).join(', ');
+      const nomesAzul = azul.map(x => x.nome).filter(n => n).join(', ');
+
+      document.getElementById('status-vermelho').innerText = `🔴 Equipe Vermelha: ${verm.length} jogador(es)` + (nomesVerm ? ` (${nomesVerm})` : '');
+      document.getElementById('status-azul').innerText = `🔵 Equipe Azul: ${azul.length} jogador(es)` + (nomesAzul ? ` (${nomesAzul})` : '');
 
       document.getElementById('membros-vermelhos').innerHTML = verm.length ? verm.map(x=>`• ${x.nome}`).join('<br>') : 'Nenhum jogador';
       document.getElementById('membros-azuis').innerHTML = azul.length ? azul.map(x=>`• ${x.nome}`).join('<br>') : 'Nenhum jogador';
@@ -364,7 +367,7 @@
         btn.innerText = `⚔️ INICIAR GUERRA (${verm.length} vs ${azul.length})`;
       } else {
         btn.disabled = true;
-        btn.innerText = '⏳ PRECISA DE JOGADORES EM AMBAS AS EQUIPAS';
+        btn.innerText = '⏳ PRECISA DE JOGADORES EM AMBAS AS EQUIPES';
       }
     }
 
@@ -491,10 +494,10 @@
       podio.style.display = 'block';
 
       if (vencedor === 'vermelha') {
-        podio.innerHTML = `<h3 style="color:#ff2a2a; font-size:2rem;">🔴 A EQUIPA VERMELHA VENCEU A GUERRA! 🏆</h3>`;
+        podio.innerHTML = `<h3 style="color:#ff2a2a; font-size:2rem;">🔴 A EQUIPE VERMELHA VENCEU A GUERRA! 🏆</h3>`;
         document.getElementById('overlay-titulo').innerText = '🎉 VITÓRIA VERMELHA!';
       } else if (vencedor === 'azul') {
-        podio.innerHTML = `<h3 style="color:#3b82f6; font-size:2rem;">🔵 A EQUIPA AZUL VENCEU A GUERRA! 🏆</h3>`;
+        podio.innerHTML = `<h3 style="color:#3b82f6; font-size:2rem;">🔵 A EQUIPE AZUL VENCEU A GUERRA! 🏆</h3>`;
         document.getElementById('overlay-titulo').innerText = '🎉 VITÓRIA AZUL!';
       } else {
         podio.innerHTML = `<h3 style="color:#ffd700; font-size:2rem;">🤝 EMPATE! AS FORTALEZAS RESISTIRAM!</h3>`;
